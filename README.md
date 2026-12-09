@@ -7,7 +7,7 @@ Android Movie Explorer application built with Kotlin, XML, Retrofit, Room, and C
 ### 1. Clone Repository
 
 ```bash
-git clone 
+git clone https://github.com/DarkIsabell/MovieMandiri.git
 ```
 
 ### 2. Configure Local Properties
