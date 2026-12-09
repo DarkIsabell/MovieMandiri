@@ -1,6 +1,7 @@
 package com.example.capstonemovie
 
 import android.app.Application
+import androidx.appcompat.app.AppCompatDelegate
 import com.example.capstonemovie.di.viewModelModule
 import com.example.core.di.databaseModule
 import com.example.core.di.networkModule
@@ -14,6 +15,7 @@ import org.koin.core.logger.Level
 class MyApplication : Application() {
     override fun onCreate() {
         super.onCreate()
+        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
         startKoin {
             androidLogger(Level.NONE)
             androidContext(this@MyApplication)
