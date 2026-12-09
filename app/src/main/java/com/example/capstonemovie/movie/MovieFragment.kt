@@ -46,25 +46,28 @@ class MovieFragment : Fragment() {
 
     private fun setupObserver() {
         viewModel.genres.observe(viewLifecycleOwner) { genre ->
-            when (genre) {
-                is Resource.Loading -> binding.pbMovie.visibility = View.VISIBLE
-                is Resource.Success -> {
-                    binding.pbMovie.visibility = View.GONE
-                    val data = genre.data ?: emptyList()
-                    if (data.isNotEmpty()) {
-                        genreAdapter.submitList(data)
-                        val firstSelectedGenre =
-                            data.firstOrNull { it.isSelected } ?: data.firstOrNull()
-                        firstSelectedGenre?.let {
-                            viewModel.fetchDiscoverMovie(it.id, page = 1)
+            if (genre != null) {
+                when (genre) {
+                    is Resource.Loading -> binding.pbMovie.visibility = View.VISIBLE
+                    is Resource.Success -> {
+                        binding.pbMovie.visibility = View.GONE
+                        val data = genre.data ?: emptyList()
+                        if (data.isNotEmpty()) {
+                            genreAdapter.submitList(data)
+                            val firstSelectedGenre =
+                                data.firstOrNull { it.isSelected } ?: data.firstOrNull()
+                            firstSelectedGenre?.let {
+                                viewModel.fetchDiscoverMovie(it.id, page = 1)
+                            }
                         }
+                    }
+
+                    is Resource.Error -> {
+                        binding.pbMovie.visibility = View.GONE
+                        binding.viewError.root.visibility = View.VISIBLE
                     }
                 }
 
-                is Resource.Error -> {
-                    binding.pbMovie.visibility = View.GONE
-                    binding.viewError.root.visibility = View.VISIBLE
-                }
             }
         }
 
