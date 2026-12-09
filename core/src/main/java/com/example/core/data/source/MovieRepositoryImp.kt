@@ -3,8 +3,9 @@ package com.example.core.data.source
 import com.example.core.data.source.local.LocalDataSource
 import com.example.core.data.source.remote.RemoteDataSource
 import com.example.core.data.source.remote.network.ApiResponse
-import com.example.core.data.source.remote.response.MovieResponse
 import com.example.core.domain.model.MovieDomain
+import com.example.core.domain.model.MovieGenreDomain
+import com.example.core.domain.model.MovieReviewDomain
 import com.example.core.domain.model.MovieTrailerDomain
 import com.example.core.domain.repository.MovieRepository
 import com.example.core.domain.utils.Resource
@@ -13,6 +14,7 @@ import com.example.core.utils.DataMapper
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 
@@ -22,27 +24,89 @@ class MovieRepositoryImp(
     private val appExecutors: AppExecutors
 ) : MovieRepository {
 
-    override fun getAllMovie(): Flow<Resource<List<MovieDomain>>> =
-        object : NetworkBoundResource<List<MovieDomain>, List<MovieResponse.NowMovie>>() {
-
-            override fun loadFromDB(): Flow<List<MovieDomain>> {
-                return localDataSource.getAllMovie().map {
-                    DataMapper.mapEntitiesToDomain(it)
+    override fun getMovieGenre(): Flow<Resource<List<MovieGenreDomain>>> {
+        return remoteDataSource.getMovieGenre().map { response ->
+            when (response) {
+                is ApiResponse.Success -> {
+                    Resource.Success(DataMapper.mapGenreResponseToDomain(response.data))
                 }
-            }
 
-            override fun shouldFetch(data: List<MovieDomain>?) =
-                data.isNullOrEmpty()
-
-            override suspend fun createCall(): Flow<ApiResponse<List<MovieResponse.NowMovie>>> {
-                return remoteDataSource.getNowPlayingMovie()
+                is ApiResponse.Empty -> Resource.Success(emptyList())
+                is ApiResponse.Error -> Resource.Error(response.errorMessage)
             }
+        }.onStart { emit(Resource.Loading()) }
+    }
 
-            override suspend fun saveCallResult(data: List<MovieResponse.NowMovie>) {
-                val movieList = DataMapper.mapResponsesToEntities(data)
-                localDataSource.insertMovie(movieList)
+    override fun getDiscoverMovie(genreId: Int, page: Int): Flow<Resource<List<MovieDomain>>> {
+        return remoteDataSource.getDiscoverMovie(genreId, page).map { apiResponse ->
+            when (apiResponse) {
+                is ApiResponse.Success -> {
+                    Resource.Success(DataMapper.mapResponsesToDomain(apiResponse.data))
+                }
+
+                is ApiResponse.Empty -> Resource.Success(emptyList())
+
+                is ApiResponse.Error -> Resource.Error(apiResponse.errorMessage)
+
             }
-        }.asFlow()
+        }.onStart {
+            emit(Resource.Loading())
+        }
+    }
+
+    override fun getMovieReview(
+        movieId: Int,
+        page: Int
+    ): Flow<Resource<List<MovieReviewDomain>>> {
+        return remoteDataSource.getMovieReviews(movieId, page).map { response ->
+            when (response) {
+                is ApiResponse.Success -> {
+                    Resource.Success(DataMapper.mapReviewResponseToDomain(response.data))
+                }
+
+                is ApiResponse.Empty -> Resource.Success(emptyList())
+
+                is ApiResponse.Error -> Resource.Error(response.errorMessage)
+
+            }
+        }.onStart {
+            emit(Resource.Loading())
+        }
+    }
+
+    override fun getSingleTrailer(movieId: Int): Flow<Resource<MovieTrailerDomain>> {
+        return remoteDataSource.getSingleTrailer(movieId).map { response ->
+            when (response) {
+                is ApiResponse.Success -> {
+                    Resource.Success(DataMapper.mapSingleTrailerToDomain(response.data))
+                }
+
+                is ApiResponse.Empty -> Resource.Success(MovieTrailerDomain())
+
+                is ApiResponse.Error -> Resource.Error(response.errorMessage)
+
+            }
+        }.onStart {
+            emit(Resource.Loading())
+        }
+    }
+
+    override fun getAllMovie(): Flow<Resource<List<MovieDomain>>> {
+        return remoteDataSource.getNowPlayingMovie().map { apiResponse ->
+            when (apiResponse) {
+                is ApiResponse.Success -> {
+                    Resource.Success(DataMapper.mapResponsesToDomain(apiResponse.data))
+                }
+
+                is ApiResponse.Empty -> Resource.Success(emptyList())
+
+                is ApiResponse.Error -> Resource.Error(apiResponse.errorMessage)
+
+            }
+        }.onStart {
+            emit(Resource.Loading())
+        }
+    }
 
 
     override fun getFavoriteMovie(): Flow<List<MovieDomain>> {
@@ -58,13 +122,17 @@ class MovieRepositoryImp(
 
     @OptIn(ExperimentalCoroutinesApi::class)
     override fun getTrailerMovies(): Flow<Resource<List<MovieTrailerDomain>>> {
-        return localDataSource.getAllMovie()
+        return localDataSource.getFavoriteMovie()
             .flatMapLatest { movies ->
-                remoteDataSource.getMovieTrailers(movies).map { response ->
-                    when (response) {
-                        is ApiResponse.Success -> Resource.Success(response.data)
-                        is ApiResponse.Empty -> Resource.Error("Empty Data")
-                        is ApiResponse.Error -> Resource.Error(response.errorMessage)
+                if (movies.isEmpty()) {
+                    flowOf(Resource.Success(emptyList()))
+                } else {
+                    remoteDataSource.getMovieTrailers(movies).map { response ->
+                        when (response) {
+                            is ApiResponse.Success -> Resource.Success(response.data)
+                            is ApiResponse.Empty -> Resource.Success(emptyList())
+                            is ApiResponse.Error -> Resource.Error(response.errorMessage)
+                        }
                     }
                 }
             }.onStart {

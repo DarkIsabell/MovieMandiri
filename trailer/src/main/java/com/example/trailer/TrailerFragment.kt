@@ -54,6 +54,8 @@ class TrailerFragment : Fragment() {
                     is Resource.Success -> {
                         binding.pbMovie.visibility = View.GONE
                         val data = movies.data ?: emptyList()
+                        binding.vEmpty.root.visibility =
+                            if (data.isNotEmpty()) View.GONE else View.VISIBLE
                         if (data.isNotEmpty()) trailerAdapter.submitList(data)
                     }
 

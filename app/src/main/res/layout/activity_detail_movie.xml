@@ -8,6 +8,7 @@
     tools:context=".detail.DetailMovieActivity">
 
     <androidx.core.widget.NestedScrollView
+        android:id="@+id/nsvContent"
         android:layout_width="0dp"
         android:layout_height="0dp"
         app:layout_constraintBottom_toBottomOf="parent"
@@ -41,6 +42,7 @@
                 tools:ignore="contentDescription" />
 
             <ImageView
+                android:id="@+id/ivPlay"
                 android:layout_width="@dimen/_48sdp"
                 android:layout_height="@dimen/_48sdp"
                 android:layout_marginTop="@dimen/_21sdp"
@@ -183,6 +185,53 @@
                 app:layout_constraintStart_toStartOf="@id/tvTextOverview"
                 app:layout_constraintTop_toBottomOf="@id/vSeparator1"
                 tools:text="Movie Explorer" />
+
+            <TextView
+                android:id="@+id/tvTextReview"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/_7sdp"
+                android:layout_marginTop="@dimen/_14sdp"
+                android:ellipsize="end"
+                android:fontFamily="@font/poppins_semi_bold"
+                android:maxLines="2"
+                android:text="@string/label_review"
+                android:textColor="@color/dark_blue_app"
+                android:textSize="@dimen/_11ssp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/tvOverview" />
+
+            <View
+                android:id="@+id/vSeparator2"
+                android:layout_width="0dp"
+                android:layout_height="@dimen/_1sdp"
+                android:layout_marginTop="@dimen/_4sdp"
+                android:background="@color/gray_400"
+                app:layout_constraintEnd_toEndOf="@id/tvTextReview"
+                app:layout_constraintStart_toStartOf="@id/tvTextReview"
+                app:layout_constraintTop_toBottomOf="@id/tvTextReview" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvReview"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/_7sdp"
+                android:layout_marginTop="@dimen/_14sdp"
+                app:layout_constraintTop_toBottomOf="@id/vSeparator2"
+                tools:itemCount="2"
+                tools:listitem="@layout/item_movie_review"
+                tools:orientation="vertical" />
+
+            <ProgressBar
+                android:id="@+id/pbLoading"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:indeterminate="true"
+                android:visibility="gone"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/rvReview" />
 
 
         </androidx.constraintlayout.widget.ConstraintLayout>

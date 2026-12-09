@@ -4,7 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
-import androidx.room.Update
+import androidx.room.Upsert
 import com.example.core.data.source.local.entity.MovieEntity
 import kotlinx.coroutines.flow.Flow
 
@@ -18,8 +18,8 @@ interface MovieDao {
     fun getFavoriteMovie(): Flow<List<MovieEntity>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertMovie(tourism: List<MovieEntity>)
+    suspend fun insertMovie(movie: List<MovieEntity>)
 
-    @Update
-    fun updateFavoriteMovie(tourism: MovieEntity)
+    @Upsert
+    fun updateFavoriteMovie(movie: MovieEntity)
 }

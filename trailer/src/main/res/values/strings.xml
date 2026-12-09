@@ -1,4 +1,5 @@
 <resources>
     <string name="title_trailer">Trailer</string>
     <string name="label_trailer_now_playing">Trailer Now Playing!</string>
+    <string name="label_empty_data">Looks like your data is empty. Go ahead and pick your favorite movies!</string>
 </resources>

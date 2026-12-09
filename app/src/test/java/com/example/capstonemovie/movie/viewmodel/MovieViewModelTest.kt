@@ -35,6 +35,8 @@ class MovieViewModelTest {
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
         movieUseCase = mock(MovieUseCase::class.java)
+        `when`(movieUseCase.getMovieGenre()).thenReturn(flowOf(Resource.Success(emptyList())))
+        `when`(movieUseCase.getAllMovie()).thenReturn(flowOf(Resource.Success(emptyList())))
     }
 
     @After
@@ -59,7 +61,6 @@ class MovieViewModelTest {
         voteCount = 1000,
         isFavorite = false
     )
-
 
     @Test
     fun `movies LiveData should emit Success when MovieUseCase returns Success`() {
@@ -91,5 +92,30 @@ class MovieViewModelTest {
         assertTrue(result is Resource.Error)
         assertEquals(errorMessage, (result as Resource.Error).message)
         verify(movieUseCase).getAllMovie()
+    }
+
+    @Test
+    fun `fetchDiscoverMovie should emit Success with movies for given genreId`() {
+        val dummyDomainList = listOf(createDummyMovie())
+        val genreId = 28
+        val page = 1
+
+        `when`(movieUseCase.getDiscoverMovie(genreId, page)).thenReturn(
+            flowOf(
+                Resource.Success(
+                    dummyDomainList
+                )
+            )
+        )
+
+        val viewModel = MovieViewModel(movieUseCase)
+        viewModel.fetchDiscoverMovie(genreId, page)
+
+        val result = viewModel.discoverMovies.getOrAwaitValue()
+        assertTrue(result is Resource.Success)
+        val data = (result as Resource.Success).data
+        assertEquals(1, data?.size)
+        assertEquals("Inception", data?.first()?.title)
+        verify(movieUseCase).getDiscoverMovie(genreId, page)
     }
 }
