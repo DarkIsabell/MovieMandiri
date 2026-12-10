@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="label_empty_data">Looks like your data is empty. Go ahead and pick your favorite movies!</string>
+    <string name="label_error_view">Oops, something went wrong! Please hang on a moment and try again !</string>
+</resources>

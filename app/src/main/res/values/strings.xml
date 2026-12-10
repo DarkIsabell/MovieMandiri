@@ -5,7 +5,6 @@
     <string name="menu_trailer">Trailer</string>
     <string name="label_now_playing">Now Playing!</string>
     <string name="label_overview">Overview</string>
-    <string name="label_error_view">Oops, something went wrong! Please hang on a moment and try again.></string>
     <string name="dynamic_feature_class_not_found">Dynamic feature class not found: %1$s</string>
     <string name="feature_is_not_installed_or_available">Feature %1$s is not installed or available</string>
     <string name="failed_to_instantiate_dynamic_fragment">Failed to instantiate dynamic fragment: %1$s</string>

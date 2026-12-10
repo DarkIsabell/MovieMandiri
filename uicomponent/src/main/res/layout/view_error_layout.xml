@@ -18,17 +18,17 @@
         tools:ignore="contentDescription" />
 
     <TextView
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/_7sdp"
+        android:layout_marginHorizontal="@dimen/_14sdp"
         android:layout_marginTop="@dimen/_7sdp"
         android:fontFamily="@font/poppins_semi_bold"
         android:gravity="center"
         android:text="@string/label_error_view"
         android:textColor="@color/dark_blue_app"
         android:textSize="@dimen/_14ssp"
-        app:layout_constraintEnd_toEndOf="@id/ivError"
-        app:layout_constraintStart_toStartOf="@id/ivError"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/ivError" />
 
 

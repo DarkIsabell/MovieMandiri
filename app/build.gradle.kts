@@ -50,6 +50,7 @@ android {
 
 dependencies {
     implementation(project(":core"))
+    implementation(project(":uicomponent"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.constraintlayout)

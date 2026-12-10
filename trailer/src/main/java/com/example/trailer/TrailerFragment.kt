@@ -61,6 +61,7 @@ class TrailerFragment : Fragment() {
 
                     is Resource.Error -> {
                         binding.pbMovie.visibility = View.GONE
+                        binding.viewError.root.visibility = View.VISIBLE
                     }
                 }
             }
